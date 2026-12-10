@@ -42,6 +42,7 @@ impl Templates {
         // Check plugin features
         let collapsible = config.is_plugin_enabled("collapsible-chapters");
         context.insert("collapsible", &collapsible);
+        let chapters_expanded = config.chapters_expanded();
 
         // Generate sidebar HTML - links need root_path prefix
         // The root of the site is above the directory of the language
@@ -51,6 +52,7 @@ impl Templates {
             current_path,
             root_path,
             collapsible,
+            chapters_expanded,
             site_root.as_deref(),
         );
         context.insert("sidebar", &sidebar);
@@ -192,11 +194,36 @@ fn flatten_pages(items: &[SummaryItem]) -> Vec<(String, String)> {
     pages
 }
 
+/// Whether a summary link points at the page being built.
+fn path_is_active(path: &Option<String>, current: &str) -> bool {
+    let Some(path) = path else {
+        return false;
+    };
+    !is_external_link(path) && source_path_to_html(path.trim_start_matches('/')) == current
+}
+
+/// Whether `item` or one of its descendants links to the page being built.
+fn subtree_active(item: &SummaryItem, current_path: Option<&str>) -> bool {
+    let Some(current) = current_path else {
+        return false;
+    };
+    match item {
+        SummaryItem::Link { path, children, .. } => {
+            path_is_active(path, current)
+                || children
+                    .iter()
+                    .any(|child| subtree_active(child, current_path))
+        }
+        _ => false,
+    }
+}
+
 fn generate_sidebar(
     items: &[SummaryItem],
     current_path: Option<&str>,
     prefix: &str,
     collapsible: bool,
+    chapters_expanded: bool,
     site_root: Option<&str>,
 ) -> String {
     let mut html = String::new();
@@ -223,12 +250,14 @@ fn generate_sidebar(
                     }
                 });
                 let is_active = current_path
-                    .map(|cp| html_path.as_ref().map(|hp| cp == hp).unwrap_or(false))
+                    .map(|cp| path_is_active(path, cp))
                     .unwrap_or(false);
 
                 let has_children = !children.is_empty();
-                // Always expand by default. User can collapse via JS, state saved in localStorage
-                let should_expand = has_children;
+                // Open by default, or only on the path to the current page when
+                // the book asks for collapsed chapters.
+                let should_expand =
+                    has_children && (chapters_expanded || subtree_active(item, current_path));
 
                 let active_class = if is_active { " active" } else { "" };
                 // Only add expandable class if collapsible plugin is enabled
@@ -286,6 +315,7 @@ fn generate_sidebar(
                         current_path,
                         prefix,
                         collapsible,
+                        chapters_expanded,
                         site_root,
                     ));
                     html.push_str("</ul>");

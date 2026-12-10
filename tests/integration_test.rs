@@ -1106,3 +1106,44 @@ fn test_summary_links_to_other_sites_open_there() {
     let next = page.find("page-nav next").unwrap();
     assert!(page[next..].contains("href=\"../a/next.html\""), "{}", page);
 }
+
+#[test]
+fn test_collapsible_chapters_can_start_collapsed() {
+    let temp = tempdir().unwrap();
+    let source = temp.path().join("book");
+    let output = temp.path().join("output");
+    fs::create_dir_all(&source).unwrap();
+    create_test_book(&source);
+    fs::write(
+        source.join("book.json"),
+        r#"{"title": "Test Book", "collapsible-chapters": {"expanded": false}}"#,
+    )
+    .unwrap();
+    fs::write(
+        source.join("SUMMARY.md"),
+        "# Summary\n\n* [Introduction](README.md)\n* [Chapter 1](chapter1.md)\n  * [Section](chapter1/section.md)\n",
+    )
+    .unwrap();
+    fs::create_dir_all(source.join("chapter1")).unwrap();
+    fs::write(source.join("chapter1/section.md"), "# Section\n").unwrap();
+
+    let status = Command::new(guidebook_bin())
+        .arg("build")
+        .arg(source.to_str().unwrap())
+        .arg("-o")
+        .arg(output.to_str().unwrap())
+        .status()
+        .unwrap();
+    assert!(status.success());
+
+    let elsewhere = fs::read_to_string(output.join("README.html")).unwrap();
+    assert!(
+        !elsewhere.contains("chapter expandable expanded"),
+        "chapters off the active path start collapsed: {elsewhere}"
+    );
+    let inside = fs::read_to_string(output.join("chapter1/section.html")).unwrap();
+    assert!(
+        inside.contains("chapter expandable expanded"),
+        "the path to the current page stays open: {inside}"
+    );
+}
