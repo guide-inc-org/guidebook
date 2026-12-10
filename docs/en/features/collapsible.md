@@ -18,6 +18,18 @@ Chapters with sub-items can be expanded or collapsed by clicking the arrow icon.
 
 In this example, "Chapter 1" will have an expand/collapse arrow.
 
+## Start Collapsed
+
+Chapters start expanded. To open only the path to the current page:
+
+```json
+{
+    "collapsible-chapters": {
+        "expanded": false
+    }
+}
+```
+
 ## State Persistence
 
 The sidebar state is saved in `localStorage`, so expanded/collapsed chapters persist across page reloads.

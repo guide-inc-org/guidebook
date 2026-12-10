@@ -30,6 +30,7 @@ Create a `book.json` file in your book's root directory:
 | `variables` | User-defined variables for `{{ book.xxx }}` | `{}` |
 | `hardbreaks` | Treat single newlines as `<br>` | `false` |
 | `math` | Enable KaTeX math rendering | `false` |
+| `collapsible-chapters.expanded` | Start sidebar chapters expanded | `true` |
 | `externalize_svg` | Externalize inline SVGs to separate files | `false` |
 | `inline_svg` | Inline SVG files into HTML | `false` |
 | `fetchRemoteImages` | Download remote images at build time | `false` |

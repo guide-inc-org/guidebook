@@ -37,6 +37,10 @@ pub struct BookConfig {
     #[serde(default)]
     pub math: bool,
 
+    /// Options for the collapsible-chapters plugin; `expanded` starts chapters open
+    #[serde(default, rename = "collapsible-chapters")]
+    pub collapsible_chapters: Option<HashMap<String, serde_json::Value>>,
+
     /// When true, externalize inline SVGs to separate files for better caching
     /// Icon SVGs (with fill="currentColor") are kept inline
     #[serde(default)]
@@ -120,6 +124,15 @@ impl BookConfig {
     pub fn get_website_style(&self) -> Option<&String> {
         self.styles.get("website")
     }
+
+    /// Whether the collapsible-chapters sidebar starts with every chapter open.
+    pub fn chapters_expanded(&self) -> bool {
+        self.collapsible_chapters
+            .as_ref()
+            .and_then(|options| options.get("expanded"))
+            .and_then(serde_json::Value::as_bool)
+            .unwrap_or(true)
+    }
 }
 
 #[cfg(test)]
@@ -144,6 +157,19 @@ mod tests {
             config.get_website_style(),
             Some(&"styles/website.css".to_string())
         );
+    }
+
+    #[test]
+    fn test_collapsible_chapters_expanded_by_default() {
+        let config: BookConfig = serde_json::from_str(r#"{"title": "Test"}"#).unwrap();
+        assert!(config.chapters_expanded());
+    }
+
+    #[test]
+    fn test_collapsible_chapters_options() {
+        let json = r#"{"collapsible-chapters": {"expanded": false}}"#;
+        let config: BookConfig = serde_json::from_str(json).unwrap();
+        assert!(!config.chapters_expanded());
     }
 
     #[test]
