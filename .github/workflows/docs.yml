@@ -19,7 +19,8 @@ concurrency:
 
 jobs:
   build-deploy:
-    runs-on: ubuntu-latest
+    # 組織の IP 制限の下では、標準の台から GITHUB_TOKEN で Pages の API を呼べない＝固定 IP の台で動かす（INTERNAL-136）
+    runs-on: code-scanning
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
