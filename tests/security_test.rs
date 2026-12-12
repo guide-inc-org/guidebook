@@ -9,11 +9,10 @@ use tempfile::tempdir;
 
 /// Get the path to the guidebook binary built by cargo
 fn guidebook_bin() -> String {
-    let mut path = std::env::current_exe().unwrap();
-    path.pop(); // remove test binary name
-    path.pop(); // remove deps/
-    path.push("guidebook");
-    path.to_string_lossy().to_string()
+    // Cargo sets CARGO_BIN_EXE_<name> for integration tests. Newer Cargo places test
+    // executables under the build directory (target/debug/build/<pkg>/<hash>/out/),
+    // so walking up from current_exe() no longer reaches the binary.
+    env!("CARGO_BIN_EXE_guidebook").to_string()
 }
 
 /// Create a minimal book structure for testing
