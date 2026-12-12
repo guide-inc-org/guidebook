@@ -55,7 +55,8 @@ jobs:
     permissions:
       contents: write  # GitHub のリリースを作る（GITHUB_TOKEN の既定を読み取りだけにしても動くように）
     needs: build
-    runs-on: ubuntu-latest
+    # 組織の IP 制限の下では、標準の台から GITHUB_TOKEN でリリースを作れない＝固定 IP の台で動かす（INTERNAL-136）
+    runs-on: code-scanning
     steps:
       - name: Download all artifacts
         uses: actions/download-artifact@v4.3.0
