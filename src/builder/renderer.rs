@@ -780,11 +780,7 @@ fn slugify(text: &str) -> String {
                 None
             }
         })
-        .collect::<String>()
-        .split('-')
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>()
-        .join("-")
+        .collect()
 }
 
 /// Deduplicate a slug against previously used ones (github-slugger behavior:
@@ -2832,7 +2828,9 @@ sequenceDiagram
         assert_eq!(slugify("A.B.C"), "abc"); // Periods removed
         assert_eq!(slugify("日本語テスト"), "日本語テスト"); // Japanese preserved
         assert_eq!(slugify("test_underscore"), "test_underscore"); // Underscores preserved
-        assert_eq!(slugify("a--b"), "a-b"); // Multiple hyphens collapsed
+        assert_eq!(slugify("a--b"), "a--b"); // Hyphens kept, as on GitHub
+        assert_eq!(slugify("Foo - Bar"), "foo---bar");
+        assert_eq!(slugify("The em -p pipeline"), "the-em--p-pipeline");
     }
 
     #[test]
