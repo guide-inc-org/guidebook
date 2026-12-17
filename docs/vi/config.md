@@ -27,6 +27,7 @@ Tạo file `book.json` trong thư mục gốc của sách:
 | `title` | Tiêu đề sách | `"My Book"` |
 | `plugins` | Plugin được bật | Xem bên dưới |
 | `styles.website` | File CSS tùy chỉnh | `null` |
+| `scripts.website` | File JavaScript tùy chỉnh, tải sau highlight.js | `null` |
 | `variables` | Biến do người dùng định nghĩa (`{{ book.xxx }}`) | `{}` |
 | `hardbreaks` | Coi xuống dòng đơn là `<br>` | `false` |
 | `math` | Bật rendering công thức KaTeX | `false` |

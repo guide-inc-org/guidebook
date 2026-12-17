@@ -27,6 +27,7 @@ Create a `book.json` file in your book's root directory:
 | `title` | Book title | `"My Book"` |
 | `plugins` | Enabled plugins | See below |
 | `styles.website` | Custom CSS file | `null` |
+| `scripts.website` | Custom JavaScript file, loaded after highlight.js | `null` |
 | `variables` | User-defined variables for `{{ book.xxx }}` | `{}` |
 | `hardbreaks` | Treat single newlines as `<br>` | `false` |
 | `math` | Enable KaTeX math rendering | `false` |
@@ -133,5 +134,18 @@ Create a CSS file and reference it in `book.json`:
 .markdown-section h2 {
     border-left: 4px solid #007acc;
     padding-left: 10px;
+}
+```
+
+## Custom Scripts
+
+`scripts.website` names a JavaScript file that every page loads after highlight.js and before its code
+blocks are highlighted, so it can register or replace a highlight.js language:
+
+```json
+{
+    "scripts": {
+        "website": "scripts/website.js"
+    }
 }
 ```

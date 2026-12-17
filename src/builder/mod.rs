@@ -269,6 +269,16 @@ fn build_single_book(
         }
     }
 
+    // Copy the custom script if configured
+    if let Some(script_path) = config.get_website_script() {
+        let src_script = source.join(script_path);
+        if src_script.exists() {
+            let dest_script = output.join("gitbook/script.js");
+            fs::create_dir_all(dest_script.parent().unwrap())?;
+            fs::copy(&src_script, &dest_script)?;
+        }
+    }
+
     // Build each chapter
     stats.pages += build_chapters(
         source,

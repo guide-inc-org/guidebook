@@ -79,6 +79,8 @@ impl Templates {
         // Custom styles
         let has_custom_style = config.get_website_style().is_some();
         context.insert("has_custom_style", &has_custom_style);
+        let has_custom_script = config.get_website_script().is_some();
+        context.insert("has_custom_script", &has_custom_script);
 
         // Add book variables to context (accessible as {{ book.xxx }} in templates)
         if !config.variables.is_empty() {
@@ -359,6 +361,9 @@ const PAGE_TEMPLATE: &str = r##"<!DOCTYPE html>
     <link rel="shortcut icon" href="{{ root_path }}gitbook/images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    {% if has_custom_script %}
+    <script src="{{ root_path }}gitbook/script.js"></script>
+    {% endif %}
     {% if mermaid %}
     <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
