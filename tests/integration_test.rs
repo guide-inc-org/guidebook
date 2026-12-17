@@ -1103,3 +1103,37 @@ fn test_summary_links_to_other_sites_open_there() {
     let next = page.find("page-nav next").unwrap();
     assert!(page[next..].contains("href=\"../a/next.html\""), "{}", page);
 }
+
+#[test]
+fn test_inline_svg_resolves_src_from_the_page() {
+    let temp = tempdir().unwrap();
+    let source = temp.path().join("book");
+    let output = temp.path().join("out");
+    fs::create_dir_all(source.join("a")).unwrap();
+    fs::create_dir_all(source.join("img")).unwrap();
+    fs::write(source.join("book.json"), r#"{"inline_svg": true}"#).unwrap();
+    fs::write(
+        source.join("SUMMARY.md"),
+        "* [Intro](README.md)\n* [Page](a/page.md)\n",
+    )
+    .unwrap();
+    fs::write(source.join("README.md"), "# Intro\n\n![fig](img/fig.svg)\n").unwrap();
+    fs::write(
+        source.join("a/page.md"),
+        "# Page\n\n![fig](../img/fig.svg)\n",
+    )
+    .unwrap();
+    fs::write(
+        source.join("img/fig.svg"),
+        r#"<svg xmlns="http://www.w3.org/2000/svg" class="the-figure" width="40" height="20"></svg>"#,
+    )
+    .unwrap();
+
+    build_book(&source, &output);
+
+    for page in ["index.html", "a/page.html"] {
+        let html = read_page(output.join(page));
+        assert!(html.contains(r#"class="the-figure""#), "{}: {}", page, html);
+        assert!(!html.contains("fig.svg\""), "{}: {}", page, html);
+    }
+}

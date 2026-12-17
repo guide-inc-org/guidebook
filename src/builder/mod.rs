@@ -324,7 +324,7 @@ fn build_single_book(
             lang_prefix,
         )?;
         // Apply SVG processing if configured
-        let page_html = apply_svg_processing(page_html, output, "./", config)?;
+        let page_html = apply_svg_processing(page_html, output, output, "./", config)?;
         fs::write(output.join("index.html"), page_html)?;
         stats.pages += 1;
     }
@@ -589,13 +589,11 @@ fn build_chapters_inner(
                         lang_prefix,
                     )?;
 
-                    // Apply SVG processing if configured
-                    let page_html = apply_svg_processing(page_html, output, &root_path, config)?;
-
-                    // Write output
-                    if let Some(parent) = dest_file.parent() {
-                        fs::create_dir_all(parent)?;
-                    }
+                    // The page's directory must exist for its `../` image paths to resolve
+                    let page_dir = dest_file.parent().unwrap_or(output);
+                    fs::create_dir_all(page_dir)?;
+                    let page_html =
+                        apply_svg_processing(page_html, output, page_dir, &root_path, config)?;
                     fs::write(&dest_file, page_html)?;
                     count += 1;
                 } else if !template::is_external_link(md_path) {
@@ -1146,11 +1144,13 @@ fn process_imports_for_file(content: &str, file_path: &Path) -> Result<String> {
 }
 
 /// Apply SVG processing to HTML based on config options
+/// `page_dir` is the output directory holding the page, which its relative `src` paths start from;
 /// `root_prefix` is the page's relative prefix back to the output root
 /// ("./" at root, "../../" at depth 2)
 fn apply_svg_processing(
     html: String,
     output_dir: &Path,
+    page_dir: &Path,
     root_prefix: &str,
     config: &BookConfig,
 ) -> Result<String> {
@@ -1163,7 +1163,7 @@ fn apply_svg_processing(
 
     // Apply inline_svg if enabled
     if config.inline_svg == Some(true) {
-        result = svg::inline_svg_files(&result, output_dir)?;
+        result = svg::inline_svg_files(&result, page_dir)?;
     }
 
     Ok(result)
