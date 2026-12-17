@@ -40,7 +40,7 @@ pub fn extract_headings(content: &str) -> Vec<TocItem> {
                 heading_text.clear();
                 custom_heading_id = id.as_ref().map(|s| s.to_string());
             }
-            Event::Text(text) if in_heading.is_some() => {
+            Event::Text(text) | Event::Code(text) if in_heading.is_some() => {
                 heading_text.push_str(text);
             }
             Event::End(TagEnd::Heading(level)) if in_heading.is_some() => {
@@ -296,8 +296,8 @@ fn render_markdown_internal(
                 events.push(event.clone());
                 continue;
             }
-            // Capture heading text
-            Event::Text(text) if in_heading.is_some() => {
+            // Capture heading text, inline code included
+            Event::Text(text) | Event::Code(text) if in_heading.is_some() => {
                 heading_text.push_str(text);
                 events.push(event.clone());
                 continue;
@@ -2833,6 +2833,16 @@ sequenceDiagram
         assert_eq!(slugify("日本語テスト"), "日本語テスト"); // Japanese preserved
         assert_eq!(slugify("test_underscore"), "test_underscore"); // Underscores preserved
         assert_eq!(slugify("a--b"), "a-b"); // Multiple hyphens collapsed
+    }
+
+    #[test]
+    fn test_heading_id_includes_inline_code() {
+        let html = render_markdown("## The `em query` command\n\n## `em log`\n");
+        assert!(html.contains(r#"<h2 id="the-em-query-command">"#), "{html}");
+        assert!(html.contains(r#"<h2 id="em-log">"#), "{html}");
+        let toc = extract_headings("## Why `em active env` matters\n");
+        assert_eq!(toc[0].id, "why-em-active-env-matters");
+        assert_eq!(toc[0].text, "Why em active env matters");
     }
 
     #[test]
