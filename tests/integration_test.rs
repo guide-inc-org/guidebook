@@ -1103,3 +1103,55 @@ fn test_summary_links_to_other_sites_open_there() {
     let next = page.find("page-nav next").unwrap();
     assert!(page[next..].contains("href=\"../a/next.html\""), "{}", page);
 }
+
+#[test]
+fn test_website_script_loads_after_highlight_js() {
+    let temp = tempdir().unwrap();
+    let source = temp.path().join("book");
+    let output = temp.path().join("out");
+    fs::create_dir_all(source.join("a")).unwrap();
+    fs::create_dir_all(source.join("scripts")).unwrap();
+    fs::write(
+        source.join("book.json"),
+        r#"{"scripts": {"website": "scripts/site.js"}}"#,
+    )
+    .unwrap();
+    fs::write(
+        source.join("SUMMARY.md"),
+        "* [Intro](README.md)\n* [Page](a/page.md)\n",
+    )
+    .unwrap();
+    fs::write(source.join("README.md"), "# Intro\n").unwrap();
+    fs::write(source.join("a/page.md"), "# Page\n").unwrap();
+    fs::write(source.join("scripts/site.js"), "// site\n").unwrap();
+
+    build_book(&source, &output);
+
+    assert_eq!(
+        fs::read_to_string(output.join("gitbook/script.js")).unwrap(),
+        "// site\n"
+    );
+    for (page, root) in [("index.html", "./"), ("a/page.html", "../")] {
+        let html = read_page(output.join(page));
+        let script = html
+            .find(&format!("<script src=\"{root}gitbook/script.js\">"))
+            .unwrap_or_else(|| panic!("{}: {}", page, html));
+        let hljs = html.find("highlight.min.js").unwrap();
+        let gitbook = html.find("gitbook/gitbook.js").unwrap();
+        assert!(hljs < script && script < gitbook, "{}: {}", page, html);
+    }
+}
+
+#[test]
+fn test_no_website_script_by_default() {
+    let temp = tempdir().unwrap();
+    let source = temp.path().join("book");
+    let output = temp.path().join("out");
+    fs::create_dir_all(&source).unwrap();
+    create_test_book(&source);
+
+    build_book(&source, &output);
+
+    assert!(!output.join("gitbook/script.js").exists());
+    assert!(!read_page(output.join("index.html")).contains("gitbook/script.js"));
+}

@@ -27,6 +27,7 @@
 | `title` | ブックタイトル | `"My Book"` |
 | `plugins` | 有効なプラグイン | 下記参照 |
 | `styles.website` | カスタム CSS ファイル | `null` |
+| `scripts.website` | カスタム JavaScript ファイル（highlight.js の後に読み込み） | `null` |
 | `variables` | ユーザー定義変数 (`{{ book.xxx }}`) | `{}` |
 | `hardbreaks` | 単一改行を `<br>` として扱う | `false` |
 | `math` | KaTeX 数式レンダリングを有効化 | `false` |
